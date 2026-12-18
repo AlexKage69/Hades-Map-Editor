@@ -138,7 +138,7 @@ namespace Hades_Map_Editor.TopMenu
             resetFilters.Click += Example_Action;
             resetFilters.Enabled = false;
             showWater.Click += Example_Action;
-            showWater.Checked = true;
+            showWater.Checked = false;
             showWater.Enabled = false;
             showUnloadedAssets.Click += Example_Action;
             showUnloadedAssets.Checked = true;

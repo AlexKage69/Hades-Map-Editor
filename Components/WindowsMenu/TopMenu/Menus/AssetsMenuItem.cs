@@ -74,30 +74,18 @@ namespace Hades_Map_Editor.TopMenu
 
         private void FetchHadesAssets_Action(object sender, EventArgs e)
         {
-            FormManager formManager = FormManager.GetInstance();
-            try
-            {
-                formManager.StartLoading(new FetchAssetWorker(GameVersion.Hades));
-            }
-            catch (Exception ex) { Console.WriteLine(ex.ToString()); }
+            var am = AssetsManager.GetInstance();
+            am.FetchHadesAssets();
         }
         private void FetchHades2Assets_Action(object sender, EventArgs e)
         {
-            FormManager formManager = FormManager.GetInstance();
-            try
-            {
-                formManager.StartLoading(new FetchAssetWorker(GameVersion.Hades2));
-            }
-            catch (Exception ex) { Console.WriteLine(ex.ToString()); }
+            var am = AssetsManager.GetInstance();
+            am.FetchHades2Assets();
         }
         private void CompileResources_Action(object sender, EventArgs e)
         {
-            FormManager formManager = FormManager.GetInstance();
-            try
-            {
-                formManager.StartLoading(new CompileAssetWorker());
-            }
-            catch (Exception ex) { Console.WriteLine(ex.ToString()); }
+            var am = AssetsManager.GetInstance();
+            am.CompileAssets();
         }
         private void Self_Open(object sender, EventArgs e)
         {

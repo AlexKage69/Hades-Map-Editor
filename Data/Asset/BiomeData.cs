@@ -8,29 +8,22 @@ namespace Hades_Map_Editor.Data.Asset
 {
     public class BiomeData
     {
-        string PackagePath;
-        GameVersion BaseVersion;
-        public Dictionary<AssetType, Dictionary<string, AssetData>> assetsData;
+        public Dictionary<string, AssetData> assetsData;
         public BiomeData()
         {
-            assetsData = new Dictionary<AssetType, Dictionary<string, AssetData>>();
+            assetsData = new Dictionary<string, AssetData>();
         }
         public List<AssetData> GetAssets()
         {
-            List<AssetData> list = new List<AssetData>();
-            foreach (var assetList in assetsData.Values)
-            {
-                list.AddRange(assetList.Values);
-            }
-            return list;
+            return assetsData.Values.ToList();
         }
         public List<AssetData> GetAssetsByType(AssetType type)
         {
-            if (!assetsData.ContainsKey(type))
-            {
-                return new List<AssetData>();
-            }
-            return assetsData[type].Values.ToList();
+            return assetsData.Values.Where(assets => assets.type == type).ToList();
+        }
+        public AssetData GetAsset(string name)
+        {
+            return assetsData[name];
         }
     }
 }

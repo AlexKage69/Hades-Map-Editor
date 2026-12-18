@@ -74,7 +74,7 @@ namespace Hades_Map_Editor.AssetsSection
                 assetMenu.selectBiomeDropdown.SelectedItem = biomeName;
             }
             AssetsManager am = AssetsManager.GetInstance();
-            List<AssetData> list = am.GetBiomeAssets(biomeName).GetAssetsByType(AssetType.Tilesets);
+            List<TilesetAsset> list = am.GetTilesetAssetsByGroup(biomeName);
             paging.SetupPaging((int)Math.Ceiling((double)list.Count / (maxRow * maxColumn)));
             assetTable.LoadItems(list);
             assetTable.Visible = true;

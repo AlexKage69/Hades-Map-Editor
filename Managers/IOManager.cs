@@ -16,9 +16,10 @@ namespace Hades_Map_Editor.Managers
     {
         private static IOManager _instance;
         public static FileDialogConfig DefaultCreateProject, DefaultLoadProject, DefaultImportThingBin;
+        private FolderBrowserDialog folderDialog;
         public struct FileDialogConfig
         {
-            public bool IsOpen;
+            public bool IsRead;
             public string InitialDirectory;
             public string Title;
             public string DefaultExt;
@@ -26,9 +27,9 @@ namespace Hades_Map_Editor.Managers
             public bool CheckFileExists;
             public bool CheckPathExists;
 
-            public FileDialogConfig(bool IsOpen, string InitialDirectory, string Title, string DefaultExt, string Filter, bool CheckFileExists, bool CheckPathExists)
+            public FileDialogConfig(bool IsRead, string InitialDirectory, string Title, string DefaultExt, string Filter, bool CheckFileExists, bool CheckPathExists)
             {
-                this.IsOpen = IsOpen;
+                this.IsRead = IsRead;
                 this.InitialDirectory = InitialDirectory;
                 this.Title = Title;
                 this.DefaultExt = DefaultExt;
@@ -46,6 +47,7 @@ namespace Hades_Map_Editor.Managers
             return _instance;
         }
         private IOManager() {
+            folderDialog = new FolderBrowserDialog();
             //DefaultCreateProject = new FileDialogConfig (false, projectPath, "Create new project", "hades_map", "hades projects (*.hades_map)|*.hades_map", false, true);
             //DefaultLoadProject = new FileDialogConfig(true, projectPath, "Load project", "hades_map", "hades projects (*.hades_map, *.hades2_map)|*.hades_map, *.hades2_map", true, true);
             //DefaultImportThingBin = new FileDialogConfig(true, projectPath, "Import .thing_bin", "hades_map", "thing_bin (*.thing_bin)|*.thing_bin", true, true);
@@ -54,7 +56,7 @@ namespace Hades_Map_Editor.Managers
         {
             string path = "";
             FileDialog fileDialog;
-            if (config.IsOpen) {
+            if (config.IsRead) {
                 fileDialog = new OpenFileDialog();
             } else {
                 fileDialog = new SaveFileDialog();
@@ -83,16 +85,16 @@ namespace Hades_Map_Editor.Managers
         public string GetFolderDialog(string initialPath, string description)
         {
             string path = "";
-            FolderBrowserDialog folderDialog;
-            folderDialog = new FolderBrowserDialog();
+
+            using (folderDialog)
+            {
             folderDialog.SelectedPath = initialPath;
             folderDialog.Description = description;
-
             folderDialog.ShowNewFolderButton = true;
-
-            if (folderDialog.ShowDialog() == DialogResult.OK)
-            {
-                path = folderDialog.SelectedPath;
+                if (folderDialog.ShowDialog() == DialogResult.OK)
+                {
+                    path = folderDialog.SelectedPath;
+                }
             }
             if (path == "")
             {
@@ -103,26 +105,18 @@ namespace Hades_Map_Editor.Managers
         public void SaveProject(ProjectData projectData)
         {
             ConfigManager config = ConfigManager.GetInstance();
-            if (!Directory.Exists(projectData.projectPath))
+            try
             {
-                Console.WriteLine("Missing: " + projectData.projectPath);
-                config.RemoveProjectPath(projectData.projectPath);
+                using (StreamWriter file = new StreamWriter(projectData.projectPath))
+                {
+                    string json = JsonConvert.SerializeObject(projectData);
+                    file.Write(json);
+                }
+                config.AddProjectPath(projectData.projectPath);
             }
-            else
+            catch (Exception)
             {
-                try
-                {
-                    using (StreamWriter file = new StreamWriter(projectData.projectPath))
-                    {
-                        string json = JsonConvert.SerializeObject(projectData);
-                        file.Write(json);
-                    }
-                    config.AddProjectPath(projectData.projectPath);
-                }
-                catch (Exception)
-                {
-                    config.RemoveProjectPath(projectData.projectPath);
-                }
+                config.RemoveProjectPath(projectData.projectPath);
             }
         }
         public ProjectData LoadProject(string path)
@@ -170,14 +164,14 @@ namespace Hades_Map_Editor.Managers
             AssetsManager assetsManager = AssetsManager.GetInstance();
             foreach (Obstacle obs in mapData.Obstacles)
             {
-                AssetData asset;
-                if (assetsManager.GetAsset(obs.Name, out asset))
+                TilesetAsset asset = assetsManager.GetTileset(obs.Name);
+                if (asset != null)
                 {
                     obs.SetAsset(asset);
                 }
             }
         }
-        public void SaveAssets(AssetData _assets)
+        public void SaveAssets(CompileData _assets)
         {
             ConfigManager configManager = ConfigManager.GetInstance();
             using (StreamWriter file = new StreamWriter(configManager.GetConfigurations().resourcesPath + @"\MetaAssets.json"))
@@ -186,28 +180,26 @@ namespace Hades_Map_Editor.Managers
                 file.Write(json);
             }
         }
-        public AssetData LoadAssets()
+        public CompileData LoadAssets()
         {
-            AssetData assets;
-            ConfigManager configManager = ConfigManager.GetInstance();
-            string assetsPath = configManager.GetConfigurations().resourcesPath;
-            if (File.Exists(assetsPath))
+            CompileData assets = null;
+            try
             {
-                using (StreamReader r = new StreamReader(assetsPath))
+                ConfigManager configManager = ConfigManager.GetInstance();
+                string assetsPath = configManager.GetConfigurations().resourcesPath;
+                if (File.Exists(assetsPath))
                 {
-                    string json = r.ReadToEnd();
-                    assets = JsonConvert.DeserializeObject<AssetData>(json);
+                    using (StreamReader r = new StreamReader(assetsPath))
+                    {
+                        string json = r.ReadToEnd();
+                        assets = JsonConvert.DeserializeObject<CompileData>(json);
+                    }
+                    //assets.LoadImages();
                 }
-                //assets.LoadImages();
             }
-            else
+            catch (Exception e)
             {
-                assets = new AssetData();
-                using (StreamWriter file = new StreamWriter(assetsPath))
-                {
-                    string json = JsonConvert.SerializeObject(assets);
-                    file.Write(json);
-                }
+
             }
             return assets;
         }

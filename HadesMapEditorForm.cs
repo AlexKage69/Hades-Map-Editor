@@ -1,4 +1,5 @@
 ﻿using Hades_Map_Editor.Components;
+using Hades_Map_Editor.Data.Project;
 using Hades_Map_Editor.Managers;
 using Newtonsoft.Json;
 using System;
@@ -10,7 +11,9 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Controls.Primitives;
 using System.Windows.Forms;
+using static Hades_Map_Editor.Managers.IOManager;
 
 namespace Hades_Map_Editor
 {
@@ -38,6 +41,29 @@ namespace Hades_Map_Editor
                 ResizeAll(cnt, base.Size);
 
             oldSize = base.Size;
+        }
+        protected override void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+
+            ConfigManager configManager = ConfigManager.GetInstance();
+            if (!configManager.HasConfigurationsSetup())
+            {
+                configManager.FetchConfig();
+            }
+            IOManager io = IOManager.GetInstance();
+            foreach (string path in configManager.GetAllProjectPath())
+            {
+                try
+                {
+                    ProjectData projectData = io.LoadProject(path);
+                    hmh.tabPage.CreateNewTabPage(projectData);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine(ex.ToString());
+                }
+            }
         }
         private void ResizeAll(Control control, Size newSize)
         {

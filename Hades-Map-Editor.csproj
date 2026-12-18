@@ -185,27 +185,34 @@
     <Compile Include="Components\WindowsMenu\Parameters\PathsTab.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="Components\WindowsMenu\TopMenu\HelpMenuItem.cs">
+    <Compile Include="Components\WindowsMenu\TopMenu\Menus\BiomeMenuItem.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="Components\WindowsMenu\TopMenu\MapMenuItem.cs">
+    <Compile Include="Components\WindowsMenu\TopMenu\Menus\HelpMenuItem.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="Components\WindowsMenu\TopMenu\AssetsMenuItem.cs">
+    <Compile Include="Components\WindowsMenu\TopMenu\Menus\MapMenuItem.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="Components\WindowsMenu\TopMenu\ViewMenuItem.cs">
+    <Compile Include="Components\WindowsMenu\TopMenu\Menus\AssetsMenuItem.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="Components\WindowsMenu\TopMenu\EditMenuItem.cs">
+    <Compile Include="Components\WindowsMenu\TopMenu\Menus\ViewMenuItem.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="Components\WindowsMenu\TopMenu\FilesMenuItem.cs">
+    <Compile Include="Components\WindowsMenu\TopMenu\Menus\EditMenuItem.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Components\WindowsMenu\TopMenu\Menus\FilesMenuItem.cs">
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="Components\WindowsMenu\TopMenu\TopMenuStrip.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="Data\Asset\TilesetAsset.cs" />
+    <Compile Include="Data\Asset\ImageAsset.cs" />
+    <Compile Include="Data\Asset\AssetType.cs" />
+    <Compile Include="Data\Asset\CompileData.cs" />
     <Compile Include="Data\Asset\AssetData.cs" />
     <Compile Include="Data\Asset\BiomeData.cs" />
     <Compile Include="Data\Project\ConfigurationSave.cs" />
@@ -279,6 +286,9 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="Python\assets_extract_h1.py">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Python\assets_extract.py">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <Content Include="Python\assets_extract_h2.py">

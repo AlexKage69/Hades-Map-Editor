@@ -15,6 +15,7 @@ namespace Hades_Map_Editor.Components.Dialogs
         Label pathLabel;
         TextBox pathTextbox;
         public Button saveButton, browseButton;
+        Panel inputPanel;
         public ConfigurationLink(string labelText, Button saveButton)
         {
             this.saveButton = saveButton;
@@ -23,32 +24,38 @@ namespace Hades_Map_Editor.Components.Dialogs
             Populate();
         }
         public void Initialize()
-        {
-            //Dock = DockStyle.Fill;
+        {            
             Dock = DockStyle.Top;
-            
+            Height = 48;
+
+            inputPanel = new Panel();
+            inputPanel.Dock = DockStyle.Top;
+            inputPanel.Height = 24;
+
             pathLabel = new Label();
             pathLabel.Text = defaultLabelText;
             pathLabel.BackColor = Color.LightGray;
             pathLabel.Dock = DockStyle.Top;
 
-            Panel panel = new Panel();
-            panel.Dock = DockStyle.Top;
-
             pathTextbox = new TextBox();
             pathTextbox.Text = "";
+            pathTextbox.Height = 24;
             pathTextbox.Dock = DockStyle.Fill;
+            //pathTextbox.Anchor = AnchorStyles.Left;
 
             browseButton = new Button();
             browseButton.Image = Image.FromFile(System.IO.Path.GetDirectoryName(System.Reflection.Assembly.GetEntryAssembly().Location) + @"\Res\browse_button.png");
+            browseButton.Height = 24;
+            browseButton.Width = 24;
             browseButton.Dock = DockStyle.Right;
+            //browseButton.Anchor = AnchorStyles.Right;
 
-            panel.Controls.Add(pathTextbox);
-            panel.Controls.Add(browseButton);
-            panel.Controls.Add(saveButton);
-
-            Controls.Add(panel);
+            inputPanel.Controls.Add(pathTextbox);
+            inputPanel.Controls.Add(browseButton);
+            Controls.Add(inputPanel);
             Controls.Add(pathLabel);
+
+            //Controls.Add(saveButton);
         }
 
         public void Populate()

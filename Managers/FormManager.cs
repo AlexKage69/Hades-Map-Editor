@@ -54,19 +54,19 @@ namespace Hades_Map_Editor.Managers
         {
             return GetCurrentTab().assetsPanel;
         }*/
-        public void StartLoading(BackgroundWorker bw)
+        public void StartLoading()
         {
-           form.topMenuStrip.GetMainControl().loadingDialog.ShowDialog(bw);
+           form.topMenuStrip.GetMainControl().loadingDialog.ShowDialog();
+        }
+        public void ChangeLoadingStatus(int percent, string message)
+        {
+            LoadingDialog loadingDialog = form.topMenuStrip.GetMainControl().loadingDialog;
+            loadingDialog.Invoke((MethodInvoker)(() => loadingDialog.UpdateText(percent, message)));
         }
         public void EndLoading()
         {
             LoadingDialog loadingDialog = form.topMenuStrip.GetMainControl().loadingDialog;
             loadingDialog.Invoke((MethodInvoker)(() => loadingDialog.Close()));
-        }
-        public void ChangeLoadingStatus(string packageLoaded, int value, int maximum)
-        {
-            LoadingDialog loadingDialog = form.topMenuStrip.GetMainControl().loadingDialog;
-            loadingDialog.Invoke((MethodInvoker)(() => loadingDialog.UpdateText("Loaded: " + packageLoaded, value,maximum)));
         }
         public bool HasTabOpen()
         {

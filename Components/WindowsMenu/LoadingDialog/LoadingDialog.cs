@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Hades_Map_Editor.Managers;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
@@ -6,6 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using static IronPython.Modules._ast;
 
 namespace Hades_Map_Editor.Components.Dialogs
 {
@@ -47,16 +49,15 @@ namespace Hades_Map_Editor.Components.Dialogs
 
         }
 
-        public void UpdateText(string message, int value, int maximum)
+        public void UpdateText(int percent, string message)
         {
             loadingText.Text = message;
-            progressBar.Maximum = maximum;
-            progressBar.Value = value;
+            progressBar.Maximum = 100;
+            progressBar.Value = percent;
         }
-        public void ShowDialog(BackgroundWorker bw)
+        public void StartLoading()
         {
-            bw.RunWorkerAsync();
-            base.ShowDialog();
+
         }
     }
 }

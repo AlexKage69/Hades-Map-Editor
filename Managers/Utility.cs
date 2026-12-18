@@ -13,6 +13,11 @@ namespace Hades_Map_Editor
 {
     public static class Utility
     {
+        public static Image LoadAssetImage(string filePath)
+        {
+            return Image.FromFile(filePath);
+        }
+          
         public static Image LoadImage(string filePath, Rectangle cropArea)
         {
             Bitmap copy;

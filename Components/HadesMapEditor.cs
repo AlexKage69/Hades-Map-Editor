@@ -38,24 +38,12 @@ namespace Hades_Map_Editor
             topMenuStrip = new TopMenuStrip(this);
             bottomMenuStrip = new BottomMenuStrip();
 
-            ConfigManager configManager = ConfigManager.GetInstance();
 
             form.Controls.Add(tabPage);
             form.Controls.Add(topMenuStrip);
             form.Controls.Add(bottomMenuStrip);
 
-            IOManager io = IOManager.GetInstance();
-            foreach (string path in configManager.GetAllProjectPath())
-            {
-                try
-                {
-                    ProjectData projectData = io.LoadProject(path);
-                    tabPage.CreateNewTabPage(projectData);
-                }catch(Exception e)
-                {
-                    Console.WriteLine(e.ToString());
-                }
-            }           
+                     
         }
     }
 }

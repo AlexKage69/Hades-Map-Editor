@@ -15,7 +15,7 @@ namespace Hades_Map_Editor.TopMenu
     public class FilesMenuItem : ToolStripMenuItem, IComponent
     {
         public ToolStripMenuItem
-            newProject, newHadesProject, openMapOrProject, /*tempImport,*/ recentProjects,
+            newProject, newHadesProject, newHadesThing, openHadesMap, /*tempImport,*/ recentProjects,
             save, saveAs, saveAll, export, exportAs, exportAsImage, 
             close, closeAll, parameters, exit;
         //ParametersDialog parametersDialog;
@@ -33,7 +33,8 @@ namespace Hades_Map_Editor.TopMenu
 
             newProject = new ToolStripMenuItem("New");
             newHadesProject = new ToolStripMenuItem("New Hades Map Project");
-            openMapOrProject = new ToolStripMenuItem("Create from .thing_bin");
+            newHadesThing = new ToolStripMenuItem("New Hades Map from .thing_bin");
+            openHadesMap = new ToolStripMenuItem("Open Hades Map Project");
             //tempImport = new ToolStripMenuItem("Open .thing_text (Temporary)");
             recentProjects = new ToolStripMenuItem("Recent Projects");
             save = new ToolStripMenuItem("Save");
@@ -49,8 +50,8 @@ namespace Hades_Map_Editor.TopMenu
 
             DropDownItems.Add(newProject);
             newProject.DropDownItems.Add(newHadesProject);
-            newHadesProject.Enabled = false;
-            DropDownItems.Add(openMapOrProject);
+            newProject.DropDownItems.Add(newHadesThing);
+            DropDownItems.Add(openHadesMap);
             //DropDownItems.Add(tempImport);
             DropDownItems.Add(recentProjects);
             foreach (string project in configManager.GetAllProjectPath())
@@ -75,7 +76,10 @@ namespace Hades_Map_Editor.TopMenu
         public void Populate()
         {
             newHadesProject.Click += NewHadesProject_Action;
-            openMapOrProject.Click += OpenMapOrProject_Action;
+            newHadesProject.Enabled = true;
+            newHadesThing.Click += NewHadesThing_Action;
+            newHadesThing.Enabled = true;
+            openHadesMap.Click += OpenMap_Action;
             //tempImport.Click += TemporaryImport_Action;
             if (recentProjects.DropDownItems.Count > 0)
             {
@@ -109,19 +113,36 @@ namespace Hades_Map_Editor.TopMenu
         }
         private void NewHadesProject_Action(object sender, EventArgs e)
         {
-            IOManager saveManager = IOManager.GetInstance();
+            IOManager io = IOManager.GetInstance();
+            ConfigManager configManager = ConfigManager.GetInstance();
             try
             {
-                (Parent as TopMenuStrip).GetMainControl().CreateNewTabPage(new ProjectData(saveManager.GetFileDialog(IOManager.DefaultCreateProject)));
+                var newProject = new ProjectData(io.GetFileDialog(new IOManager.FileDialogConfig(false, configManager.GetConfigurations().projectPath, "Create new Hades Map", "hades_map", "hades projects (*.hades_map)|*.hades_map", false, true)));
+                (Parent as TopMenuStrip).GetMainControl().CreateNewTabPage(newProject);
+                io.SaveProject(newProject);
             }
             catch (Exception) { }
         }
-        private void OpenMapOrProject_Action(object sender, EventArgs e)
+        private void NewHadesThing_Action(object sender, EventArgs e)
         {
-            IOManager saveManager = IOManager.GetInstance();
+            IOManager io = IOManager.GetInstance();
+            ConfigManager configManager = ConfigManager.GetInstance();
             try
             {
-                (Parent as TopMenuStrip).GetMainControl().CreateNewTabPage(saveManager.LoadProject(saveManager.GetFileDialog(IOManager.DefaultLoadProject)));
+                var newProject = new ProjectData(io.GetFileDialog(new IOManager.FileDialogConfig(true, configManager.GetConfigurations().projectPath, "Create new Hades Map", "thing_bin", "thing_bin (*.thing_bin)|*.thing_bin", false, true)));
+                (Parent as TopMenuStrip).GetMainControl().CreateNewTabPage(newProject);
+                io.SaveProject(newProject);
+            }
+            catch (Exception) { }
+        }
+        private void OpenMap_Action(object sender, EventArgs e)
+        {
+            IOManager io = IOManager.GetInstance();
+            ConfigManager configManager = ConfigManager.GetInstance();
+            try
+            {
+                var openProject = io.LoadProject(io.GetFileDialog(new IOManager.FileDialogConfig(true, configManager.GetConfigurations().projectPath, "Open Hades Map", "hades_map", "hades projects (*.hades_map)|*.hades_map", true, true)));
+                (Parent as TopMenuStrip).GetMainControl().CreateNewTabPage(openProject);
             }
             catch (Exception){ }
         }

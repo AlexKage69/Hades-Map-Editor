@@ -14,8 +14,7 @@ namespace Hades_Map_Editor.Data.Asset
     public class AssetData
     {
         public AssetType type { get; set; }
-        public string biome { get; set; }
-        public GameVersion gameVersion { get; set; }
+        BiomeData biome { get; set; }
         public string filename { get; set; }
         public string name { get; set; }
         public JsonRect rect
@@ -67,8 +66,6 @@ namespace Hades_Map_Editor.Data.Asset
         public AssetData() { }
         public AssetData(MapAssetCommon parent, SubAtlaseJson json)
         {
-            gameVersion = GameVersion.Hades;
-            biome = parent.name.Split('\\').Last().Split('_').First();
             filename = parent.GetName();
             name = json.name.Split('\\').Last().Replace("_", "");
             pRect = json.GetRect();
@@ -109,13 +106,7 @@ namespace Hades_Map_Editor.Data.Asset
         public string GetAssetPath()
         {
             ConfigManager configManager = ConfigManager.GetInstance();
-            return configManager.GetConfigurations().resourcesPath + @"\" + gameVersion.ToString() + @"\" + biome + @"\textures\atlases\" + filename + ".png"; ;
+            return configManager.GetConfigurations().resourcesPath + @"\" + biome + @"\textures\atlases\" + filename + ".png";
         }
-    }
-    public enum AssetType
-    {
-        None,
-        Fx,
-        Tilesets,
     }
 }

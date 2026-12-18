@@ -115,10 +115,10 @@ namespace Hades_Map_Editor.Data.Map
         {
             return asset != null;
         }
-        public void SetAsset(AssetData asset)
+        public void SetAsset(TilesetAsset asset)
         {
-            this.asset = asset;
-            dimension = new Size((int)(asset.rect.width * Scale * asset.scaleRatio.x), (int)(asset.rect.height * Scale * asset.scaleRatio.y));
+            //this.asset = asset;
+            //dimension = new Size((int)(asset.rect.width * Scale * asset.scaleRatio.x), (int)(asset.rect.height * Scale * asset.scaleRatio.y));
         }
         public bool IsHidden()
         {

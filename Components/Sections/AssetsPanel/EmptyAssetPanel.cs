@@ -58,12 +58,13 @@ namespace Hades_Map_Editor.AssetsSection
         private void LoadButton_Click(object sender, EventArgs e)
         {
             FormManager formManager = FormManager.GetInstance();
-            formManager.StartLoading(new CompileAssetWorker());
+            var am = AssetsManager.GetInstance();
+            //am.FetchAssets();
         }
         private void FetchButton_Click(object sender, EventArgs e)
         {
             FormManager formManager = FormManager.GetInstance();
-            formManager.StartLoading(new FetchAssetWorker(GameVersion.Hades));
+            formManager.StartLoading();
             loadButton.Enabled = true;
             fetchButton.Enabled = false;
         }

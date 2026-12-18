@@ -4,6 +4,7 @@ using Newtonsoft.Json;
 using System;
 using System.CodeDom.Compiler;
 using System.Collections.Generic;
+using System.Configuration;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -41,7 +42,7 @@ namespace Hades_Map_Editor.Managers
             if (!File.Exists(configPath) || reset)
             {
                 newConfig = true;
-                configurations = CreateConfig();
+                configurations = new ConfigurationSave();
             }
             else
             {
@@ -54,17 +55,19 @@ namespace Hades_Map_Editor.Managers
                 SaveConfig();
             }
         }
-        private ConfigurationSave CreateConfig()
+        public bool HasConfigurationsSetup()
         {
-            var configsave = new ConfigurationSave
-            {
-                hadesPath = "G:\\SteamLibrary\\steamapps\\common\\Hades",
-                hades2Path = "G:\\SteamLibrary\\steamapps\\common\\Hades II",
-                projectPath = "G:\\CDrive\\source\\repos\\Hades-Map-Editor\\bin\\Debug\\Projects",
-                pythonPath = "G:\\Python315",
-                resourcesPath = "G:\\CDrive\\source\\repos\\Hades-Map-Editor\\bin\\Debug\\Resources"
-            };
-            return configsave;
+            return !(String.IsNullOrEmpty(configurations.projectPath) || String.IsNullOrEmpty(configurations.resourcesPath) || String.IsNullOrEmpty(configurations.pythonPath));
+        }
+        public void FetchConfig()
+        {            
+            IOManager io = IOManager.GetInstance();
+            configurations.hadesPath = io.GetFolderDialog("G:\\SteamLibrary\\steamapps\\common\\Hades", "Please provide your Hades folder.");
+            configurations.hades2Path = io.GetFolderDialog("G:\\SteamLibrary\\steamapps\\common\\Hades II", "Please provide your Hades II folder.");
+            configurations.projectPath = io.GetFolderDialog("G:\\CDrive\\source\\repos\\Hades-Map-Editor\\bin\\Debug\\Projects", "Please provide your Projects Folder for Hades Map Editor.");
+            configurations.pythonPath = io.GetFolderDialog("G:\\Python315", "Please provide your Python to extract the Hades Packages.");
+            configurations.resourcesPath = io.GetFolderDialog("G:\\CDrive\\source\\repos\\Hades-Map-Editor\\bin\\Debug\\Resources", "Please provide your Resources Folder to host all extracted resources from Hades.");
+            SaveConfig();
             // Open Dialog to fetch all.
             /*configs = new Dictionary<string, ConfigData>();
             string defaultFolder = System.IO.Path.GetDirectoryName(System.Reflection.Assembly.GetEntryAssembly().Location);

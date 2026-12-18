@@ -13,7 +13,7 @@ namespace Hades_Map_Editor.TopMenu
     public class TopMenuStrip: MenuStrip, IComponent
     {
         public ToolStripMenuItem 
-            filesMenu, editMenu, viewMenu, assetMenu, mapMenu, helpMenu;
+            filesMenu, editMenu, viewMenu, biomeMenu, mapMenu, helpMenu;
         HadesMapEditor app;
         public TopMenuStrip(HadesMapEditor app)
         {
@@ -28,7 +28,7 @@ namespace Hades_Map_Editor.TopMenu
             filesMenu = new FilesMenuItem();
             editMenu = new EditMenuItem();
             viewMenu = new ViewMenuItem();
-            assetMenu = new AssetsMenuItem();
+            biomeMenu = new BiomeMenuItem();
             mapMenu = new MapMenuItem();
             helpMenu = new HelpMenuItem();
 
@@ -40,7 +40,7 @@ namespace Hades_Map_Editor.TopMenu
             Items.Add(filesMenu);
             Items.Add(editMenu);
             Items.Add(viewMenu);
-            Items.Add(assetMenu);
+            Items.Add(biomeMenu);
             Items.Add(mapMenu);
             Items.Add(helpMenu);
         }

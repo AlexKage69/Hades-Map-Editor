@@ -34,7 +34,10 @@ namespace Hades_Map_Editor.ElementsSection
         public new void Populate()
         {
             RefreshData();
-            FilterList(false,true);
+            if(data != null)
+            {
+                FilterList(false, true);
+            }
             closeButton.Click += CloseButton_Click;
         }
 

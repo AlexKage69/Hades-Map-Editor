@@ -13,6 +13,7 @@ namespace Hades_Map_Editor.Components.Dialogs
     {
         ConfigurationLink hadesPath, hades2Path, pythonPath, projectPath, resourcesPath;
         Button saveButton;
+        FlowLayoutPanel list;
         public PathsTab() : base("Paths")
         {
             Initialize();
@@ -30,22 +31,18 @@ namespace Hades_Map_Editor.Components.Dialogs
             projectPath = new ConfigurationLink("Default Project Path", saveButton);
             resourcesPath = new ConfigurationLink("Resources Path", saveButton);
 
-            Controls.Add(saveButton);
             Controls.Add(hadesPath);
             Controls.Add(hades2Path);
             Controls.Add(pythonPath);
             Controls.Add(projectPath);
             Controls.Add(resourcesPath);
+
+            Controls.Add(saveButton);
         }
 
         public void Populate()
         {
-            ConfigManager configManager = ConfigManager.GetInstance();
-            hadesPath.SetText(configManager.GetConfigurations().hadesPath);
-            hades2Path.SetText(configManager.GetConfigurations().hades2Path);
-            pythonPath.SetText(configManager.GetConfigurations().pythonPath);
-            projectPath.SetText(configManager.GetConfigurations().projectPath);
-            resourcesPath.SetText(configManager.GetConfigurations().resourcesPath);
+            SetConfig();
 
             saveButton.Click += (s, e) => Action_SaveButton(s, e);
             hadesPath.browseButton.Click += (s, e) => Action_HadesPath_BrowseButton(s, e);
@@ -54,6 +51,15 @@ namespace Hades_Map_Editor.Components.Dialogs
             projectPath.browseButton.Click += (s, e) => Action_ProjectPath_BrowseButton(s, e);
             resourcesPath.browseButton.Click += (s, e) => Action_ResourcesPath_BrowseButton(s, e);
             saveButton.Enabled = false;
+        }
+        public void SetConfig()
+        {
+            ConfigManager configManager = ConfigManager.GetInstance();
+            hadesPath.SetText(configManager.GetConfigurations().hadesPath);
+            hades2Path.SetText(configManager.GetConfigurations().hades2Path);
+            pythonPath.SetText(configManager.GetConfigurations().pythonPath);
+            projectPath.SetText(configManager.GetConfigurations().projectPath);
+            resourcesPath.SetText(configManager.GetConfigurations().resourcesPath);
         }
         private void Action_SaveButton(object sender, EventArgs e)
         {

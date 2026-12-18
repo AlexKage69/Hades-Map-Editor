@@ -6,6 +6,7 @@ using System.Drawing;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Forms;
 using static Hades_Map_Editor.Data.Map.Obstacle;
 
 namespace Hades_Map_Editor.Data.Raw
@@ -23,29 +24,17 @@ namespace Hades_Map_Editor.Data.Raw
         {
             return name.Split('\\').Last();
         }
-        public void AppendAssets(BiomeData biomeAssetData)
+        public List<AssetData> ToAssetDataList()
         {
-            var assets = biomeAssetData.assetsData;
+            List<AssetData> list = new List<AssetData>();
             if (subAtlases != null && subAtlases.Count > 0){
                 MapAssetCommon parent = new MapAssetCommon(this);
                 foreach (var assetSub in subAtlases)
                 {
-                    AssetData asset =  new AssetData(parent, assetSub);
-                    if (!assets.ContainsKey(asset.type))
-                    {
-                        Dictionary<string, AssetData> list = new Dictionary<string, AssetData>();
-                        assets.Add(asset.type, list);
-                    }
-                    if (!assets[asset.type].ContainsKey(asset.name))
-                    {
-                        assets[asset.type].Add(asset.name, asset);
-                    }
-                    else if (assetSub.IsBetterThan(assets[asset.type][asset.name]))
-                    {
-                        assets[asset.type][asset.name] = asset;
-                    }                    
+                    list.Add(new AssetData(parent, assetSub));
                 }
             }
+            return list;
         }
     }
     public class SubAtlaseJson

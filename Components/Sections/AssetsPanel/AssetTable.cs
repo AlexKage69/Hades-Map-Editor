@@ -12,7 +12,7 @@ namespace Hades_Map_Editor.AssetsSection
 {
     public class AssetTable : Panel, IComponent, IPaging
     {
-        private List<AssetData> assets;
+        private List<TilesetAsset> assets;
         private int currentPage, maxPage;
         private int maxRow, maxColumn, wsize = 100, hsize = 118;
         public AssetItem[] assetsPanel;
@@ -53,7 +53,7 @@ namespace Hades_Map_Editor.AssetsSection
         public void Populate()
         {
         }
-        public void LoadItems(List<AssetData> assets)
+        public void LoadItems(List<TilesetAsset> assets)
         {
             this.assets = assets;
             currentPage = -1;
@@ -75,7 +75,7 @@ namespace Hades_Map_Editor.AssetsSection
                 if (index< assets.Count-1)
                 {
                     assetsPanel[i].Visible = true;
-                    assetsPanel[i].SetImage(assets[index].name, assets[index].GetImage(new Size(wsize, wsize)));
+                    assetsPanel[i].SetImage(assets[index].GetName(), assets[index].GetImage(new Size(wsize, wsize)));
                 }
                 else
                 {

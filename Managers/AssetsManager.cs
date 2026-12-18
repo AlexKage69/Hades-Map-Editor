@@ -1,7 +1,8 @@
-﻿using Hades_Map_Editor.Data.Raw;
-using Hades_Map_Editor.Data.Asset;
+﻿using Hades_Map_Editor.Data.Asset;
+using Hades_Map_Editor.Data.Raw;
 using Hades_Map_Editor.Properties;
 using IronPython.Hosting;
+using IronPython.Modules;
 using Microsoft.Scripting.Hosting;
 using Newtonsoft.Json;
 using System;
@@ -12,16 +13,24 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.IO;
+using System.IO.Packaging;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
+using System.Windows.Forms;
+using System.Windows.Shapes;
+using static Hades_Map_Editor.Managers.AssetWorker;
 
 namespace Hades_Map_Editor.Managers
 {
     public class AssetsManager
     {
-        private Dictionary<string, BiomeData> biomes;
+        public CompileData data;
         private static AssetsManager _instance;
+        private AssetWorker worker;
+        private FormManager form;
         //private bool processOngoing;
         public static AssetsManager GetInstance()
         {
@@ -32,17 +41,16 @@ namespace Hades_Map_Editor.Managers
             return _instance;
         }
         private AssetsManager() {
-            IOManager saveManager = IOManager.GetInstance();
+            worker = new AssetWorker();
+            form = FormManager.GetInstance();
+            IOManager io = IOManager.GetInstance();
             try
             {
-                //hadesAssets = saveManager.LoadAssets(GameVersion.Hades);
-                //hades2Assets = saveManager.LoadAssets(GameVersion.Hades2);
+                data = io.LoadAssets();
             }
             catch (Exception e)
             {
-                Console.WriteLine(e.Message);
-                //hadesAssets = new AssetData();
-                //hades2Assets = new AssetData();
+                data = new CompileData();
             }
         }
         /*public void LoadImages(string selectedBiome = "all")
@@ -74,13 +82,13 @@ namespace Hades_Map_Editor.Managers
                 }
             }
         }*/
-        public BiomeData GetBiomeAssets(string selectedBiome)
+        public List<TilesetAsset> GetTilesetAssetsByGroup(string groupName)
         {
-            return biomes[selectedBiome];
+            return data.GetTilesetsByGroup(groupName);
         }
-        public List<string> GetBiomes()
+        public List<string> GetGroups()
         {
-            return biomes.Keys.ToList();
+            return data.GetGroups();
         }
         /*public List<string> BiomesFiltered(AssetType type)
         {
@@ -92,14 +100,59 @@ namespace Hades_Map_Editor.Managers
             ConfigManager configManager = ConfigManager.GetInstance();
             return Directory.GetDirectories(configManager.GetConfigurations().resourcesPath).Any();
         }
-        public bool HasBiome()
+        public bool HasGroups()
         {
-            return biomes.Count > 0;
+            return data.GetGroups().Count > 0;
         }
-        public bool AddBiome(string key, BiomeData biome)
+        public void FetchAssets(List<string> paths)
         {
-            biomes.Add(key, biome);
-            return true;
+            RunWorkerAsync(new WorkerArgs { paths = paths, job = WorkerType.Fetch });
+        }
+        public void FetchHadesAssets()
+        {
+            ConfigManager config = ConfigManager.GetInstance();
+            List<string> list = new List<string>();
+            string basePath = config.GetConfigurations().hadesPath +"\\Content\\Win\\Packages\\";
+            list.Add(basePath + "Chaos.pkg");
+            list.Add(basePath + "DeathArea.pkg");
+            list.Add(basePath + "Elysium.pkg");
+            list.Add(basePath + "Erebus.pkg");
+            list.Add(basePath + "Styx.pkg");
+            list.Add(basePath + "Surface.pkg");
+            list.Add(basePath + "Tartarus.pkg");
+            FetchAssets(list);
+        }
+        public void FetchHades2Assets()
+        {
+            ConfigManager config = ConfigManager.GetInstance();
+            List<string> list = new List<string>();
+            string basePath = config.GetConfigurations().hades2Path + "\\Content\\Packages\\1080p\\";
+            //list.Add(basePath + "BiomeB.pkg");
+            //list.Add(basePath + "BiomeC.pkg");
+            //list.Add(basePath + "BiomeChaos.pkg");
+            //list.Add(basePath + "BiomeDream.pkg");
+            //list.Add(basePath + "BiomeF.pkg");
+            //list.Add(basePath + "BiomeG.pkg");
+            //list.Add(basePath + "BiomeH.pkg");
+            list.Add(basePath + "BiomeHub.pkg");
+            //list.Add(basePath + "BiomeI.pkg");
+            //list.Add(basePath + "BiomeIHouse.pkg");
+            //list.Add(basePath + "BiomeMap.pkg");
+            //list.Add(basePath + "BiomeN.pkg");
+            //list.Add(basePath + "BiomeO.pkg");
+            //list.Add(basePath + "BiomeP.pkg");
+            //list.Add(basePath + "BiomeQ.pkg");
+            //list.Add(basePath + "BiomeQEnding.pkg");
+            FetchAssets(list);
+        }
+        public void CompileAssets()
+        {
+            RunWorkerAsync(new WorkerArgs { paths = null, job = WorkerType.Compile });
+        }
+        private void RunWorkerAsync(WorkerArgs args)
+        {
+            worker.RunWorkerAsync(args);
+            form.StartLoading();
         }
         /*public void CompileAssets()
         {
@@ -142,23 +195,11 @@ namespace Hades_Map_Editor.Managers
         {
             assets.LoadImages();
         }*/
-        public bool GetAsset( string id, out AssetData asset)
+        public TilesetAsset GetTileset(string name)
         {
-            foreach (var biome in biomes)
-            {
-                foreach (var type in biome.Value.assetsData)
-                {
-                    if (type.Value.ContainsKey(id))
-                    {
-                        asset = type.Value[id];
-                        return true;
-                    }
-                }
-            }
-            asset = null;
-            return false;
+            return data.GetTilesetByName(name);
         }
-
+        
         /*public List<string> GetAllNames()
         {
             return assets.Where((v)=> { return v.Value.GetAssetType() == MapAssetType.Tileset; }).ToDictionary(i => i.Key, i => i.Value).Keys.ToList().GetRange(0,5);
@@ -177,108 +218,180 @@ namespace Hades_Map_Editor.Managers
             return new Image { Source = bitmap, Margin = new Thickness(0), Stretch = Stretch.None, ClipToBounds = false };
         }*/
     }
-    public class FetchAssetWorker : BackgroundWorker
+    public class AssetWorker : BackgroundWorker
     {
-        AssetsManager am;
+        public struct WorkerArgs
+        {
+            public WorkerType job { get; set; }
+            public List<string> paths { get; set; }
+        }
+        public enum WorkerType
+        {
+            Fetch, // use path & multiple
+            Compile, // none
+            Export // use path
+        }
         int doneProcess, maxProcess;
-        GameVersion version;
+        
         ConfigManager configManager;
-        public FetchAssetWorker(GameVersion version) : base()
+        FormManager form;
+        public AssetWorker() : base()
         {
-            am = AssetsManager.GetInstance();
+            form = FormManager.GetInstance();
+            WorkerReportsProgress = true;
             configManager = ConfigManager.GetInstance();
-            this.version = version;
-            DoWork += DoWorkFunc;
-            RunWorkerCompleted += RunWorkerCompletedFunc;
+            DoWork += _DoWork;
+            ProgressChanged += _ProgressChanged;
+            RunWorkerCompleted += _RunWorkerCompleted;
         }
-        private void DoWorkFunc(object sender, DoWorkEventArgs e)
+        private void _DoWork(object sender, DoWorkEventArgs e)
         {
-            FetchAssetsFromGameAsync();
-        }
-        private void RunWorkerCompletedFunc(object sender, RunWorkerCompletedEventArgs e)
-        {
-            //FormManager.GetInstance().EndLoading();
-        }
-        private async void FetchAssetsFromGameAsync()
-        {
-            try
+            if (e.Argument is WorkerArgs args)
             {
-                doneProcess = 0;
-                FormManager formManager = FormManager.GetInstance();
-                //formManager.GetBottomMenu().SetStatuts("Fetch assets...");
+                var job = args.job;
+                var paths = args.paths;
 
-                DirectoryInfo di = new DirectoryInfo(((version == GameVersion.Hades)?"\\Content\\Win\\Packages": "\\Content\\Packages\\1080p"));
-                FileInfo[] packages = di.GetFiles("*.pkg");
-                maxProcess = packages.Length;
-                List<Task> tasks = new List<Task>();
-                foreach (FileInfo fi in packages)
+                switch (job)
                 {
-                    string packageName = Path.GetFileNameWithoutExtension(fi.Name);
-                    tasks.Add(RunProcessAsync(packageName).ContinueWith(taskid => { UpdateDialogMessage(packageName); }));
+                    case WorkerType.Fetch:
+                        FetchAssetsFromGameAsync(paths);
+                        break;
+                    case WorkerType.Compile:
+                        CompileAsset();
+                        break;
+                    case WorkerType.Export:
+                        throw new NotImplementedException();
+                    default: break;
+
                 }
-                //_ = RunProcessAsync(configManager.GetPythonPath(), "Erebus", configManager.GetHadesPath(), configManager.GetResourcesPath());
-                //_ = RunProcessAsync(configManager.GetPythonPath(), "Asphodel", configManager.GetHadesPath(), configManager.GetResourcesPath());
-                //_ = RunProcessAsync(configManager.GetPythonPath(), "Elysium", configManager.GetHadesPath(), configManager.GetResourcesPath());
-                //_ = RunProcessAsync(configManager.GetPythonPath(), "Surface", configManager.GetHadesPath(), configManager.GetResourcesPath());
-                //_ = RunProcessAsync(configManager.GetPythonPath(), "Styx", configManager.GetHadesPath(), configManager.GetResourcesPath());
-
-                Task task = Task.WhenAll(tasks);
-                await task.ContinueWith(allTask =>
-                {
-                    formManager.EndLoading();
-                });
-
             }
-            catch (Exception ex) { Console.WriteLine(ex.ToString()); }
-
         }
-        private void UpdateDialogMessage(string packageName)
+        private void _ProgressChanged(object sender, ProgressChangedEventArgs e)
         {
-            doneProcess += 1;
-            FormManager formManager = FormManager.GetInstance();
-            formManager.ChangeLoadingStatus(packageName, doneProcess, maxProcess);
+            form.ChangeLoadingStatus(e.ProgressPercentage, e.UserState.ToString());
         }
-
-
-        private Task<int> RunProcessAsync(string packageName)
+        private void _RunWorkerCompleted(object sender, RunWorkerCompletedEventArgs e)
         {
-            string hadesPath = configManager.GetConfigurations().hadesPath;
+            form.EndLoading();
+        }
+        // Compile all images in Resources to Assets to be seen
+        private void CompileAsset()
+        {
+            AssetsManager am = AssetsManager.GetInstance();
+            var doneProcess = 0;
+            //FormManager formManager = FormManager.GetInstance();
+            ConfigManager configManager = ConfigManager.GetInstance();
             string resourcesPath = configManager.GetConfigurations().resourcesPath;
-            if (!Directory.Exists(resourcesPath + @"\" + packageName))
+            var packagesDirectory = Directory.GetDirectories(resourcesPath);
+            CompileData data = new CompileData();
+            foreach (var packageDirectory in packagesDirectory)
             {
-                Directory.CreateDirectory(resourcesPath + @"\" + packageName);
+                double percent = ((double)doneProcess / (double)packagesDirectory.Length);
+                ReportProgress((int)(percent * 100), "Processed:" + doneProcess + "/" + packagesDirectory.Length);
+                string texturePath = packageDirectory + @"\textures";
+                if (!Directory.Exists(texturePath))
+                {
+                    continue;
+                }
+                string tilesetPath = texturePath + @"\Tilesets";
+                if (Directory.Exists(tilesetPath))
+                {
+                    var groups = Directory.GetDirectories(tilesetPath);
+                    List<TilesetAsset> list = new List<TilesetAsset>();
+                    foreach (var group in groups)
+                    {
+                        var groupName = new DirectoryInfo(group).Name;
+                        foreach (var tilesetImage in Directory.GetFiles(group, "*.png"))
+                        {
+                            var duplicate = data.tilesets.Find(t => t.Compare(tilesetImage));
+                            if (duplicate != null)
+                            {
+                                duplicate.duplicates.Add(tilesetImage);
+                            }
+                            else
+                            {
+                                data.tilesets.Add(new TilesetAsset(tilesetImage));
+                            }
+                        }
+                    }
+                }
+                doneProcess++;
+                //Animations, Fx, Screens
             }
-            else
+            am.data = data;
+            IOManager saveManager = IOManager.GetInstance();
+            saveManager.SaveAssets(am.data);
+        }
+        // FETCH JOB
+        private void FetchAssetsFromGameAsync(List<string> paths)
+        {
+            Dictionary<string, bool> hasManifest = new Dictionary<string, bool>();
+            string resourcesPath = configManager.GetConfigurations().resourcesPath;
+            foreach (var path in paths)
             {
-                Directory.Delete(resourcesPath + @"\" + packageName, true);
-                Directory.CreateDirectory(resourcesPath + @"\" + packageName);
+                RunProcess(path);
+                string packageName = System.IO.Path.GetFileNameWithoutExtension(path);
+                string targetPath = resourcesPath + @"\" + packageName;
+                hasManifest.Add(targetPath, false);
             }
-            string pythonScriptPath = (true) ? "\\Python\\assets_extract_h1.py\"" : "\\Python\\assets_extract_h2.py\"";
-            if(!File.Exists(configManager.GetConfigurations().pythonPath + @"\python.exe"))
+                bool runningScripts = true;
+                while (runningScripts)
+                {
+                    foreach (var path in hasManifest.ToList()) {
+                        string manifest = path.Key +"\\manifest";
+                        if (!path.Value)
+                        {
+                            if (Directory.Exists(manifest)){
+                                hasManifest[path.Key] = true;
+                            }
+                        }
+                    }
+                    var doneProcess = hasManifest.Where(p => { return p.Value; }).ToList().Count;
+                    double percent = ((double) doneProcess / (double)paths.Count);
+                    ReportProgress((int)(percent * 100), "Processed:" + doneProcess + "/" + hasManifest.Count);
+                    runningScripts = doneProcess != hasManifest.Count;
+                    Thread.Sleep(15000);
+            }
+        }
+
+        private Process RunProcess(string packagePath)
+        {
+            string resourcesPath = configManager.GetConfigurations().resourcesPath;
+            string pythonPath = configManager.GetConfigurations().pythonPath + @"\python.exe";
+            string packageName = System.IO.Path.GetFileNameWithoutExtension(packagePath);
+            string sourcePath = packagePath;
+            string targetPath = resourcesPath + @"\" + packageName;
+            string pythonScriptPath = System.IO.Path.GetDirectoryName(System.Reflection.Assembly.GetEntryAssembly().Location) + "\\Python\\assets_extract.py";
+            if (Directory.Exists(targetPath))
+            {
+                Directory.Delete(targetPath, true);
+            }
+            Directory.CreateDirectory(targetPath);
+
+            if(!File.Exists(pythonPath))
             {
                 throw (new Exception());
             }
-            var tcs = new TaskCompletionSource<int>();
             var process = new Process
             {
                 StartInfo = {
-                    FileName = configManager.GetConfigurations().pythonPath+@"\python.exe",
-                    Arguments = string.Format("{0} {1} {2} {3}", "\"" + System.IO.Path.GetDirectoryName(System.Reflection.Assembly.GetEntryAssembly().Location) + pythonScriptPath, "\""+packageName+"\"", "\""+hadesPath+"\"", "\""+resourcesPath+"\""),
+                    FileName = pythonPath,
+                    Arguments = string.Format("\"{0}\" \"{1}\" \"{2}\"", pythonScriptPath, sourcePath, targetPath),
                     UseShellExecute = false,
-                    RedirectStandardOutput = true
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    LoadUserProfile = true,
+                    CreateNoWindow = true
                 },
                 EnableRaisingEvents = true
             };
-            process.Exited += (sender, args) =>
-            {
-                process.WaitForExit();
-                tcs.SetResult(process.ExitCode);
-                process.Dispose();
-            };
 
             process.Start();
-
-            return tcs.Task;
+            /*process.Exited += (sender, args) =>
+            {
+                //process.Dispose();
+            };*/
+            return process;
         }
     }
     public class CompileAssetWorker : BackgroundWorker{
@@ -287,27 +400,23 @@ namespace Hades_Map_Editor.Managers
         public CompileAssetWorker() : base()
         {
             am = AssetsManager.GetInstance();
-            DoWork += DoWorkFunc;
+            DoWork += CompileAsset;
             RunWorkerCompleted += RunWorkerCompletedFunc;
-        }
-        private void DoWorkFunc(object sender, DoWorkEventArgs e)
-        {
-            CompileAsset();
         }
         private void RunWorkerCompletedFunc(object sender, RunWorkerCompletedEventArgs e)
         {
             FormManager formManager = FormManager.GetInstance();
             formManager.EndLoading();
         }
-        private void CompileAsset()
+        private void CompileAsset(object sender, DoWorkEventArgs e)
         {
             doneProcess = 0;
             maxProcess = 0;
-            FormManager formManager = FormManager.GetInstance();
-            AssetData assets = new AssetData();
+            //FormManager formManager = FormManager.GetInstance();
             ConfigManager configManager = ConfigManager.GetInstance();
             string resourcesPath = configManager.GetConfigurations().resourcesPath;
             var directories = Directory.GetDirectories(resourcesPath);
+            
             foreach (var fulldirectory in directories)
             {
                 string manifestPath = fulldirectory + @"\manifest";
@@ -315,8 +424,9 @@ namespace Hades_Map_Editor.Managers
                 {
                     continue;
                 }
-                string directory = Path.GetFileName(fulldirectory);
+                string directory = System.IO.Path.GetFileName(fulldirectory);
                 var assetFiles = Directory.GetFiles(manifestPath);
+
                 var newBiome = new BiomeData();
                 maxProcess += assetFiles.Length;
                 foreach (var assetFile in assetFiles)
@@ -327,19 +437,19 @@ namespace Hades_Map_Editor.Managers
                         var asset = JsonConvert.DeserializeObject<RawAtlasJson>(json);
                         //asset.AppendAssets(newBiome[directory]);
                     }
-                    UpdateDialogMessage(directory +"["+ Path.GetFileNameWithoutExtension(assetFile).Split('.')[0] + "]");
+                    UpdateDialogMessage(0, directory +"["+ System.IO.Path.GetFileNameWithoutExtension(assetFile).Split('.')[0] + "]");
                 }
-                am.AddBiome(directory, newBiome);
+                //am.AddBiome(directory, newBiome);
             }
             IOManager saveManager = IOManager.GetInstance();
-            saveManager.SaveAssets(assets);
+            //saveManager.SaveAssets(am.);
             //am.SetAssets(assets);
         }
-        private void UpdateDialogMessage(string packageName)
+        private void UpdateDialogMessage(int percent, string message)
         {
             doneProcess += 1;
             FormManager formManager = FormManager.GetInstance();
-            formManager.ChangeLoadingStatus(packageName, doneProcess, maxProcess);
+            formManager.ChangeLoadingStatus(percent, message);
         }
     }
 
@@ -379,8 +489,8 @@ namespace Hades_Map_Editor.Managers
                 List<Task> tasks = new List<Task>();
                 foreach (FileInfo fi in packages)
                 {
-                    string packageName = Path.GetFileNameWithoutExtension(fi.Name);
-                    tasks.Add(RunProcessAsync(version, packageName).ContinueWith(taskid => { UpdateDialogMessage(packageName); }));
+                    string packageName = System.IO.Path.GetFileNameWithoutExtension(fi.Name);
+                    tasks.Add(RunProcessAsync(version, packageName).ContinueWith(taskid => { UpdateDialogMessage(0, packageName); }));
 
                     Task task = Task.WhenAll(tasks);
                     await task.ContinueWith(allTask =>
@@ -392,11 +502,11 @@ namespace Hades_Map_Editor.Managers
             catch (Exception ex) { Console.WriteLine(ex.ToString()); }
 
         }
-        private void UpdateDialogMessage(string packageName)
+        private void UpdateDialogMessage(int percent, string packageName)
         {
             doneProcess += 1;
             FormManager formManager = FormManager.GetInstance();
-            formManager.ChangeLoadingStatus(packageName, doneProcess, maxProcess);
+            formManager.ChangeLoadingStatus(percent, packageName);
         }
 
 

@@ -72,14 +72,18 @@ namespace Hades_Map_Editor.MapSection
 
         public void Populate()
         {
-            foreach (Obstacle obs in GetData().mapData.GetAllObstacles())
+            var data = GetData();
+            if(data != null)
             {
-                if (obs.HasAsset() && obs.Active)
+                foreach (Obstacle obs in GetData().mapData.GetAllObstacles())
                 {
-                    canvas.AddItem(obs);
+                    if (obs.HasAsset() && obs.Active)
+                    {
+                        canvas.AddItem(obs);
+                    }
                 }
-            }
-            canvas.MapRefresh();
+                canvas.MapRefresh();
+            }            
         }
         public void UnFocus()
         {
