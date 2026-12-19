@@ -1,4 +1,5 @@
 ﻿using Hades_Map_Editor.Data;
+using Hades_Map_Editor.Data.Asset;
 using Hades_Map_Editor.Managers;
 using System;
 using System.Collections.Generic;
@@ -18,6 +19,8 @@ namespace Hades_Map_Editor.AssetsSection
         public bool isSelected = false;
         ContextMenu assetContextMenu;
         MenuItem create, replace;
+        Button detailsIcon;
+        ToolTip tooltip;
         public AssetItem(AssetsPanel assetPanel)
         {
             Parent = assetPanel;
@@ -40,9 +43,14 @@ namespace Hades_Map_Editor.AssetsSection
             assetContextMenu = new ContextMenu();
             create = assetContextMenu.MenuItems.Add("Create Element");
             replace = assetContextMenu.MenuItems.Add("Replace Selected Element");
-
+            detailsIcon = new FlatButton();
+            detailsIcon.Size = new Size(24,24);
+            detailsIcon.BackColor = Color.Transparent;
+            detailsIcon.Image = Configuration.GetIcon("browse_button");
+            tooltip = new ToolTip();
             Controls.Add(name);
             Controls.Add(picture);
+            picture.Controls.Add(detailsIcon);
         }
         public void Populate()
         {
@@ -55,10 +63,12 @@ namespace Hades_Map_Editor.AssetsSection
 
             create.Click += (s, e) => AssetContextMenu_Click(s, e);
         }
-        public void SetImage(string name, Image image)
+        public void SetAsset(TilesetAsset asset, Size size)
         {
-            this.name.Text = name;
-            picture.Image = image;
+            this.name.Text = asset.GetName();
+            picture.Image = asset.GetImage(size);
+            string concat = String.Join("\n", asset.GetPackages()); 
+            tooltip.SetToolTip(detailsIcon, concat);
             picture.Refresh();
         }
 

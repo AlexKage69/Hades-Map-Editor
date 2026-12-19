@@ -13,7 +13,6 @@ namespace Hades_Map_Editor.AssetsSection
 {
     public class AssetsPanel : SubPanel, IDataFeed, IComponent
     {
-        EmptyAssetPanel emptyAssetPanel;
         AssetMenu assetMenu;
         AssetTable assetTable;
         PagingComponent paging;
@@ -26,59 +25,31 @@ namespace Hades_Map_Editor.AssetsSection
         }
         public new void Initialize()
         {
-            
-            assetMenu = new AssetMenu(this);
             assetTable = new AssetTable(this);
-            emptyAssetPanel = new EmptyAssetPanel(this);
-            paging = new PagingComponent(assetTable);
+            assetMenu = new AssetMenu(this, assetTable);
+            paging = new PagingComponent(this, assetTable);
 
             BottomPanel.Controls.Add(paging);
             TopPanel.Controls.Add(assetMenu);
-            ContentPanel.Controls.Add(emptyAssetPanel);
             ContentPanel.Controls.Add(assetTable);
         }
         public new void Populate()
         {
             RefreshData();
             closeButton.Click += CloseButton_Click;
-            assetTable.Visible = false;
-
-            /*if(assetMenu.selectBiomeDropdown.Items.Count > 0)
-            {
-                ShowAssetTable(assetMenu.selectBiomeDropdown.Items[0].ToString());
-            }*/
         }
 
         public void RefreshData()
         {
             AssetsManager am = AssetsManager.GetInstance();
-            /*if (am.HasAssets())
-            {
-                emptyAssetPanel.Visible = false;
-            }
-            else
-            {
-                emptyAssetPanel.Visible = true;
-            }*/
-            emptyAssetPanel.Visible = false;
-            assetMenu.RefreshData();
+            assetMenu.LoadDropdown(am.GetGroups());
         }
         private void CloseButton_Click(object sender, EventArgs e)
         {
             parent.ToggleAssetsPanel();
         }
-        public void ShowAssetTable(string biomeName)
+        public void ShowAssetTable(string group)
         {
-            if(assetMenu.selectBiomeDropdown.SelectedItem == null || assetMenu.selectBiomeDropdown.SelectedItem.ToString() != biomeName)
-            {
-                assetMenu.selectBiomeDropdown.SelectedItem = biomeName;
-            }
-            AssetsManager am = AssetsManager.GetInstance();
-            List<TilesetAsset> list = am.GetTilesetAssetsByGroup(biomeName);
-            paging.SetupPaging((int)Math.Ceiling((double)list.Count / (maxRow * maxColumn)));
-            assetTable.LoadItems(list);
-            assetTable.Visible = true;
-            emptyAssetPanel.Visible = false;
         }
         /*public void Select(int selectedId)
 {

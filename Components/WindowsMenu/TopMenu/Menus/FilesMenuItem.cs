@@ -129,7 +129,9 @@ namespace Hades_Map_Editor.TopMenu
             ConfigManager configManager = ConfigManager.GetInstance();
             try
             {
-                var newProject = new ProjectData(io.GetFileDialog(new IOManager.FileDialogConfig(true, configManager.GetConfigurations().projectPath, "Create new Hades Map", "thing_bin", "thing_bin (*.thing_bin)|*.thing_bin", false, true)));
+                var thingBinPath = io.GetFileDialog(new IOManager.FileDialogConfig(true, configManager.GetConfigurations().projectPath, "Create new Hades Map", "thing_bin", "thing_bin (*.thing_bin)|*.thing_bin", false, true));
+                var mapdata = io.DecodeThingBin(thingBinPath);
+                var newProject = new ProjectData(configManager.GetConfigurations().projectPath + "\\" + Path.GetFileNameWithoutExtension(thingBinPath)+".hades_map",mapdata);
                 (Parent as TopMenuStrip).GetMainControl().CreateNewTabPage(newProject);
                 io.SaveProject(newProject);
             }

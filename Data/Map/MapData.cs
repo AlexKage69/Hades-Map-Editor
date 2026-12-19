@@ -23,7 +23,7 @@ namespace Hades_Map_Editor.Data.Map
         {
             if (withAsset)
             {
-                return Obstacles.FindAll((obs) => { return obs.HasAsset(); });//obs.Active; });
+                return Obstacles.FindAll((obs) => { return obs.GetAsset() != null; });//obs.Active; });
             }
             else
             {
@@ -95,30 +95,25 @@ namespace Hades_Map_Editor.Data.Map
         public bool UseBoundsForSortArea { get; set; }
         public double Value { get; set; }
         private bool hidden;
-        private AssetData asset;
+        private TilesetAsset tileset;
         private Size dimension;
         private Color pColor;
         private Point pLocation;
         public int GetLayerLevel()
         {
-            GetAsset(out AssetData asset);
-            if (asset.name.Contains("TartarusTerrainBrickSquare")) {  return 1; }
+            //if (asset.name.Contains("TartarusTerrainBrickSquare")) {  return 1; }
             return (int)Location.Y+ dimension.Height;
                 //(int)Value*100;
         }
-        public bool GetAsset(out AssetData asset)
+        public TilesetAsset GetAsset()
         {
-            asset = this.asset;
-            return HasAsset();
-        }
-        public bool HasAsset()
-        {
-            return asset != null;
-        }
-        public void SetAsset(TilesetAsset asset)
-        {
-            //this.asset = asset;
-            //dimension = new Size((int)(asset.rect.width * Scale * asset.scaleRatio.x), (int)(asset.rect.height * Scale * asset.scaleRatio.y));
+            if (tileset != null)
+            {
+                return tileset;
+            }
+            AssetsManager am = AssetsManager.GetInstance();
+            tileset = am.data.GetTilesetByName(Name);
+            return tileset;
         }
         public bool IsHidden()
         {
@@ -128,7 +123,7 @@ namespace Hades_Map_Editor.Data.Map
         {
             if (dimension == null)
             {
-                return new Size();
+                return new Size(1,1);
             }
             return dimension;
         }

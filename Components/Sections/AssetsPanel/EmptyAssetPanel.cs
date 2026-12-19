@@ -14,8 +14,8 @@ namespace Hades_Map_Editor.AssetsSection
     {
         Button loadButton, fetchButton;
         Label messageLabel;
-        AssetsPanel parent;
-        public EmptyAssetPanel(AssetsPanel assetsPanel)
+        Control parent;
+        public EmptyAssetPanel(Control assetsPanel)
         {
             parent = assetsPanel;
             Initialize();

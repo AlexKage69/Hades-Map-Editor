@@ -20,6 +20,7 @@ namespace Hades_Map_Editor
     {
         void GoToPage(int numberPage);
         int GetCurrentPage();
+        void SetupPaging(PagingComponent paging);
     }
     public interface Focusable
     {

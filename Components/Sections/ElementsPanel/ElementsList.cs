@@ -72,7 +72,7 @@ namespace Hades_Map_Editor.ElementsSection
             Obstacle obs = listBoxIndex[e.Index];
             // Define the default color of the brush as black.
             Brush myBrush = Brushes.Black;
-            if (!obs.HasAsset())
+            if (obs.GetAsset() == null)
             {
                 myBrush = Brushes.Orange;
             }
@@ -105,7 +105,7 @@ namespace Hades_Map_Editor.ElementsSection
         {
             Obstacle obs = listBoxIndex[e.Index];
             e.ItemHeight = 13;
-            if (!obs.HasAsset() && filterUnassignedAsset)
+            if (obs.GetAsset() == null && filterUnassignedAsset)
             {
                 e.ItemHeight = 0;
             }

@@ -14,7 +14,6 @@ namespace Hades_Map_Editor.Data.Asset
 {
     public class TilesetAsset: ImageAsset
     {
-        public List<string> duplicates;
         public TilesetAsset(string assetPath) :base(assetPath, AssetType.Tileset) {
             duplicates = new List<string>();
         }
@@ -26,13 +25,21 @@ namespace Hades_Map_Editor.Data.Asset
         {
             return Utility.ResizeImage(GetImage(), size.Width, size.Height);
         }
+        public Image GetImageScaled(double widthScale, double heightScale)
+        {
+            var image = GetImage();
+            var width = Math.Max((int)(image.Width * widthScale),1);
+            var height = Math.Max((int)(image.Height * heightScale),1);
+            return Utility.ResizeImage(image, width, height);
+        }
         public string GetName()
         {
-            return System.IO.Path.GetFileNameWithoutExtension(assetPath);
+            var s = System.IO.Path.GetFileNameWithoutExtension(assetPath).Replace("_", string.Empty);
+            return s;
         }
         public string GetGroup()
         {
-            return new DirectoryInfo(System.IO.Path.GetDirectoryName(assetPath)).Name;
+            return Utility.FirstCharToUpper(new DirectoryInfo(System.IO.Path.GetDirectoryName(assetPath)).Name);
         }
         public bool Compare(string path)
         {

@@ -108,14 +108,14 @@ namespace Hades_Map_Editor.MapSection
             finalGraphic.ScaleTransform(CurrentScale, CurrentScale);
             foreach (Obstacle obs in listOfLoadedAssets)
             {
-                AssetData asset;
                 formManager.GetBottomMenu().SetStatuts(obs.Name);
-                if (!obs.Active || !obs.GetAsset(out asset))
+                if (!obs.Active || obs.GetAsset() == null)
                 {
                     continue;
                 }
-                System.Drawing.Size size = obs.GetDimension();
-                using (System.Drawing.Image image = asset.GetImage(size))
+                //Image tilesetImage = obs.GetAsset().GetImageScaled(obs.Scale, obs.Scale);
+                Image tilesetImage = obs.GetAsset().GetImage();
+                using (System.Drawing.Image image = tilesetImage)
                 {
                     Utility.FlipImage(image, obs.FlipHorizontal,obs.FlipVertical);
                     finalGraphic.DrawImage(image, new PointF((float)(obs.Location.X - minOffsetX), (float)(obs.Location.Y - minOffsetY)));
@@ -127,11 +127,12 @@ namespace Hades_Map_Editor.MapSection
         }
         private Rectangle GetObstacleRect(Obstacle obs, bool withCanvasScale = false)
         {
-            AssetData asset;
+            TilesetAsset tileset = obs.GetAsset();
             float scale = (withCanvasScale) ? CurrentScale : 1.0f;
-            if(obs.GetAsset(out asset))
+            Image image = tileset.GetImage();
+            if (tileset != null)
             {
-                return new Rectangle((int)((obs.Location.X - minOffsetX) * scale), (int)((obs.Location.Y - minOffsetY) * scale), (int)(asset.rect.width * obs.Scale * asset.scaleRatio.x * scale), (int)(asset.rect.height * obs.Scale * asset.scaleRatio.y * scale));
+                return new Rectangle((int)((obs.Location.X - minOffsetX) * scale), (int)((obs.Location.Y - minOffsetY) * scale), (int)(image.Width * obs.Scale * 1 * scale), (int)(image.Height * obs.Scale * 1 * scale));
             }
             else
             {
@@ -275,8 +276,8 @@ namespace Hades_Map_Editor.MapSection
         {
             foreach (var obstacle in listOfLoadedAssets)
             {
-                AssetData asset;
-                if (obstacle.GetAsset(out asset))
+                TilesetAsset tileset = obstacle.GetAsset();
+                if (tileset != null)
                 {
                     //asset.rect.x
                 }

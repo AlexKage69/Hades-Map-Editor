@@ -4,6 +4,7 @@ using Hades_Map_Editor.Data.Project;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -131,7 +132,7 @@ namespace Hades_Map_Editor.Managers
                 string json = r.ReadToEnd();
                 projectData = JsonConvert.DeserializeObject<ProjectData>(json);
             }
-            LoadAssetsToMapData(projectData.mapData);
+            //LoadAssetsToMapData(projectData.mapData);
             ConfigManager config = ConfigManager.GetInstance();
             config.AddProjectPath(projectData.projectPath);
             return projectData;
@@ -152,13 +153,31 @@ namespace Hades_Map_Editor.Managers
                 string json = r.ReadToEnd();
                 mapData = JsonConvert.DeserializeObject<MapData>(json);
             }
-            LoadAssetsToMapData(mapData);
+            //LoadAssetsToMapData(mapData);
             string projectPath = Path.ChangeExtension(mapPath, ".hades_map");
             ProjectData projectData = new ProjectData(projectPath, mapData);
             SaveProject(projectData);
             return projectData;
 
         }
+        public MapData DecodeThingBin(string thingBinPath)
+        {
+            AssetsManager assetsManager = AssetsManager.GetInstance();
+            var thingtextpath = assetsManager.DecodeThingBin(thingBinPath);
+
+            MapData data;
+            using (StreamReader r = new StreamReader(thingtextpath))
+            {
+                string json = r.ReadToEnd();
+                data = JsonConvert.DeserializeObject<MapData>(json);
+            }
+            if (File.Exists(thingtextpath))
+            {
+                File.Delete(thingtextpath);
+            }
+            return data;
+        }
+        
         private void LoadAssetsToMapData(MapData mapData)
         {
             AssetsManager assetsManager = AssetsManager.GetInstance();
@@ -167,7 +186,7 @@ namespace Hades_Map_Editor.Managers
                 TilesetAsset asset = assetsManager.GetTileset(obs.Name);
                 if (asset != null)
                 {
-                    obs.SetAsset(asset);
+                    //obs.SetAsset(asset);
                 }
             }
         }
@@ -186,7 +205,7 @@ namespace Hades_Map_Editor.Managers
             try
             {
                 ConfigManager configManager = ConfigManager.GetInstance();
-                string assetsPath = configManager.GetConfigurations().resourcesPath;
+                string assetsPath = configManager.GetConfigurations().resourcesPath + @"\MetaAssets.json";
                 if (File.Exists(assetsPath))
                 {
                     using (StreamReader r = new StreamReader(assetsPath))

@@ -11,14 +11,16 @@ namespace Hades_Map_Editor
     public class PagingComponent : StatusStrip, IComponent
     {
         ToolStripButton dotButton1, dotButton2, firstButton, lastButton;
-        ToolStripButton numButton1, numButton2, numButton3;
+        ToolStripButton numButtonA, numButtonB, numButtonC;
         //ToolStripLabel label1, label2;
         int currentPage, maxPage = 0;
-        IPaging parent;
+        IPaging table;
 
-        public PagingComponent(IPaging parent)
+        public PagingComponent(Control parent, IPaging paging)
         {
-            this.parent = parent;
+            Parent = parent;
+            table = paging;
+            paging.SetupPaging(this);
             Initialize();
             Populate();
         }
@@ -32,22 +34,21 @@ namespace Hades_Map_Editor
             firstButton.Text = "1";
             lastButton = new ToolStripButton();
             lastButton.Text = "X";
-            numButton1 = new ToolStripButton();
-            numButton1.Text = "A";
-            numButton2 = new ToolStripButton();
-            numButton2.Text = "B";
-            numButton3 = new ToolStripButton();
-            numButton3.Text = "C";
-            Items.AddRange(new ToolStripItem[] { firstButton, dotButton1, numButton1, numButton2, numButton3, dotButton2, lastButton });
+            numButtonA = new ToolStripButton();
+            numButtonA.Text = "A";
+            numButtonB = new ToolStripButton();
+            numButtonB.Text = "B";
+            numButtonC = new ToolStripButton();
+            numButtonC.Text = "C";
+            Items.AddRange(new ToolStripItem[] { firstButton, dotButton1, numButtonA, numButtonB, numButtonC, dotButton2, lastButton });
         }
 
         public void Populate()
         {
             firstButton.Click += Action_GoToFirstPage;
             lastButton.Click += Action_GoToLastPage;
-            numButton1.Click += Action_GoToPreviousPage;
-            numButton3.Click += Action_GoToNextPage;
-            SetupPaging(0);
+            numButtonA.Click += Action_GoToPreviousPage;
+            numButtonC.Click += Action_GoToNextPage;
         }
         public void SetupPaging(int maxPage)
         {
@@ -56,9 +57,9 @@ namespace Hades_Map_Editor
             dotButton2.Visible = false;
             firstButton.Visible = false;
             lastButton.Visible = false;
-            numButton1.Visible = false;
-            numButton2.Visible = false;
-            numButton3.Visible = false;
+            numButtonA.Visible = false;
+            numButtonB.Visible = false;
+            numButtonC.Visible = false;
             if (maxPage >= 1)
             {
                 firstButton.Visible = true;
@@ -68,69 +69,72 @@ namespace Hades_Map_Editor
                 lastButton.Visible = true;
                 lastButton.Text = this.maxPage.ToString();
             }
-            GoToPage(1);
+            GoToPage(0);
         }
         public void GoToPage(int currentPage)
         {
             this.currentPage = currentPage;
-            dotButton1.Visible = !(currentPage <= 3);
+            var textCurrentPage = GetCurrentPageText(currentPage);
+            dotButton1.Visible = !(currentPage <= 2);
             dotButton2.Visible = !(currentPage > (maxPage-3));
-            numButton1.Visible = (currentPage >= 3);
-            numButton1.Text = (currentPage - 1).ToString();
-            numButton2.Visible = (currentPage >= 2 && currentPage <= (maxPage - 1));
-            numButton2.Text = currentPage.ToString();
-            numButton3.Visible = (currentPage <= (maxPage - 2));
-            numButton3.Text = (currentPage + 1).ToString();
-            if (currentPage == 1)
+            numButtonA.Visible = (currentPage >= 2);
+            numButtonA.Text = (textCurrentPage - 1).ToString();
+            numButtonB.Visible = (currentPage >= 1 && currentPage < (maxPage - 1));
+            numButtonB.Text = textCurrentPage.ToString();
+            numButtonC.Visible = (currentPage <= (maxPage - 3));
+            numButtonC.Text = (textCurrentPage + 1).ToString();
+            if (currentPage == 0)
             {
-                firstButton.Font = new Font(numButton2.Font, FontStyle.Bold);
-                lastButton.Font = new Font(numButton2.Font, FontStyle.Regular);
-                numButton2.Font = new Font(numButton2.Font, FontStyle.Regular);
+                firstButton.Font = new Font(numButtonB.Font, FontStyle.Bold);
+                lastButton.Font = new Font(numButtonB.Font, FontStyle.Regular);
+                numButtonB.Font = new Font(numButtonB.Font, FontStyle.Regular);
             }
-            else if (currentPage == maxPage)
+            else if (currentPage == maxPage-1)
             {
-                firstButton.Font = new Font(numButton2.Font, FontStyle.Regular);
-                lastButton.Font = new Font(numButton2.Font, FontStyle.Bold);
-                numButton2.Font = new Font(numButton2.Font, FontStyle.Regular);
+                firstButton.Font = new Font(numButtonB.Font, FontStyle.Regular);
+                lastButton.Font = new Font(numButtonB.Font, FontStyle.Bold);
+                numButtonB.Font = new Font(numButtonB.Font, FontStyle.Regular);
             }
             else
             {
-                firstButton.Font = new Font(numButton2.Font, FontStyle.Regular);
-                lastButton.Font = new Font(numButton2.Font, FontStyle.Regular);
-                numButton2.Font = new Font(numButton2.Font, FontStyle.Bold);
+                firstButton.Font = new Font(numButtonB.Font, FontStyle.Regular);
+                lastButton.Font = new Font(numButtonB.Font, FontStyle.Regular);
+                numButtonB.Font = new Font(numButtonB.Font, FontStyle.Bold);
             }
         }
         private void Action_GoToFirstPage(object sender, EventArgs e)
         {
-            if(currentPage != 1)
+            if(currentPage > 0)
             {
-                parent.GoToPage(1);
-                GoToPage(1);
+                table.GoToPage(0);
             }
         }
         private void Action_GoToLastPage(object sender, EventArgs e)
         {
-            if (currentPage != maxPage)
+            if (currentPage < maxPage-1)
             {
-                parent.GoToPage(maxPage);
-                GoToPage(maxPage);
+                table.GoToPage(maxPage - 1);
             }
         }
         private void Action_GoToPreviousPage(object sender, EventArgs e)
         {
-            if (currentPage > 1)
+            if (currentPage > 0)
             {
-                parent.GoToPage(currentPage-1);
-                GoToPage(currentPage-1);
+                var previousPage = currentPage - 1;
+                table.GoToPage(previousPage);
             }
         }
         private void Action_GoToNextPage(object sender, EventArgs e)
         {
-            if (currentPage < maxPage)
+            if (currentPage < maxPage-1)
             {
-                parent.GoToPage(currentPage+1);
-                GoToPage(currentPage+1);
+                var nextPage = currentPage + 1;
+                table.GoToPage(nextPage);
             }
+        }
+        private int GetCurrentPageText(int currentPage)
+        {
+            return currentPage + 1;
         }
     }
 }

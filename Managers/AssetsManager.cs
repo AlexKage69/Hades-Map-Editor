@@ -1,4 +1,5 @@
 ﻿using Hades_Map_Editor.Data.Asset;
+using Hades_Map_Editor.Data.Map;
 using Hades_Map_Editor.Data.Raw;
 using Hades_Map_Editor.Properties;
 using IronPython.Hosting;
@@ -47,6 +48,10 @@ namespace Hades_Map_Editor.Managers
             try
             {
                 data = io.LoadAssets();
+                if (data == null)
+                {
+                    data = new CompileData();
+                }
             }
             catch (Exception e)
             {
@@ -145,6 +150,47 @@ namespace Hades_Map_Editor.Managers
             //list.Add(basePath + "BiomeQEnding.pkg");
             FetchAssets(list);
         }
+        public string DecodeThingBin(string path)
+        {
+            //RunWorkerAsync(new WorkerArgs { paths = new List<string> { path }, job = WorkerType.Decode });
+            var configManager = ConfigManager.GetInstance();
+            string pythonPath = configManager.GetConfigurations().pythonPath + @"\python.exe";
+            string filename = System.IO.Path.GetDirectoryName(path)+"\\"+ System.IO.Path.GetFileNameWithoutExtension(path);
+            string sourcePath = path;
+            string targetPath = System.IO.Path.GetDirectoryName(path) + System.IO.Path.GetFileNameWithoutExtension(path) + ".thing_text";
+            string pythonScriptPath = System.IO.Path.GetDirectoryName(System.Reflection.Assembly.GetEntryAssembly().Location) + "\\Python\\map_decode.py";
+
+            if (!File.Exists(pythonPath))
+            {
+                throw (new Exception());
+            }
+            new Process
+            {
+                StartInfo = {
+                    FileName = pythonPath,
+                    Arguments = string.Format("\"{0}\" \"{1}\" \"{2}\"", pythonScriptPath, filename, filename),
+                    UseShellExecute = false,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    LoadUserProfile = true,
+                    CreateNoWindow = true
+                },
+                EnableRaisingEvents = true
+            }.Start();
+
+            bool runningScripts = true;
+            string thingtextpath = System.IO.Path.GetDirectoryName(path) + "\\" + System.IO.Path.GetFileNameWithoutExtension(path)+ ".thing_text";
+            while (runningScripts)
+            {
+                runningScripts = !File.Exists(thingtextpath);
+                Thread.Sleep(5000);
+            }
+            return thingtextpath;
+        }
+        public void EncodeThingBin(string path)
+        {
+            RunWorkerAsync(new WorkerArgs { paths = new List<string> { path }, job = WorkerType.Encode });
+        }
         public void CompileAssets()
         {
             RunWorkerAsync(new WorkerArgs { paths = null, job = WorkerType.Compile });
@@ -229,7 +275,9 @@ namespace Hades_Map_Editor.Managers
         {
             Fetch, // use path & multiple
             Compile, // none
-            Export // use path
+            Export, // use path
+            Decode, // use path
+            Encode // use path
         }
         int doneProcess, maxProcess;
         
@@ -259,6 +307,11 @@ namespace Hades_Map_Editor.Managers
                     case WorkerType.Compile:
                         CompileAsset();
                         break;
+                    case WorkerType.Decode:
+                        ExtractThingBin(paths[0]);
+                        break;
+                    case WorkerType.Encode:
+                        throw new NotImplementedException();
                     case WorkerType.Export:
                         throw new NotImplementedException();
                     default: break;
@@ -321,6 +374,41 @@ namespace Hades_Map_Editor.Managers
             am.data = data;
             IOManager saveManager = IOManager.GetInstance();
             saveManager.SaveAssets(am.data);
+        }
+        // ThingBin to ThingText
+        private void ExtractThingBin(string thingBinPath)
+        {
+            ReportProgress(0, "Extracting Thing_bin");
+            var configManager = ConfigManager.GetInstance();
+            string pythonPath = configManager.GetConfigurations().pythonPath + @"\python.exe";
+            string filename = new DirectoryInfo(thingBinPath).Name + System.IO.Path.GetFileNameWithoutExtension(thingBinPath);
+            string sourcePath = thingBinPath;
+            string targetPath = new DirectoryInfo(thingBinPath).Name + System.IO.Path.GetFileNameWithoutExtension(thingBinPath)+".thing_text";
+            string pythonScriptPath = System.IO.Path.GetDirectoryName(System.Reflection.Assembly.GetEntryAssembly().Location) + "\\Python\\map_decode.py";
+
+            if (!File.Exists(pythonPath))
+            {
+                throw (new Exception());
+            }
+            var process = new Process
+            {
+                StartInfo = {
+                    FileName = pythonPath,
+                    Arguments = string.Format("\"{0}\" \"{1}\" \"{2}\"", pythonScriptPath, filename, filename),
+                    UseShellExecute = false,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    LoadUserProfile = true,
+                    CreateNoWindow = true
+                },
+                EnableRaisingEvents = true
+            };
+
+            process.Start();
+            /*process.Exited += (sender, args) =>
+            {
+                //process.Dispose();
+            };*/
         }
         // FETCH JOB
         private void FetchAssetsFromGameAsync(List<string> paths)

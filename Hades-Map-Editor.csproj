@@ -330,6 +330,9 @@
     <Content Include="Python\HadesMapper\HadesMapper\__init__.py" />
     <Content Include="Python\HadesMapper\HadesMapper\__main__.py" />
     <Content Include="Python\HadesMapper\setup.py" />
+    <Content Include="Python\map_decode.py">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
     <Content Include="Python\map_decode_h1.py">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
